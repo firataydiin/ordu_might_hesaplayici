@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Ordu Might Hesaplayıcı</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background:#f4f4f4; }
+    h1 { font-size: 20px; }
+    table { border-collapse: collapse; background:white; }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 4px 6px;
+      text-align: right;
+      min-width: 70px;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th { background:#eee; }
+    .row-header { background:#ddd; font-weight:bold; }
+    .summary { margin-top:20px; }
+    .summary table { width: 320px; }
+    .positive { color: green; font-weight:bold; }
+    .negative { color: red; font-weight:bold; }
+    input[type="number"] { width: 90px; }
+  </style>
+</head>
+<body>
+  <h1>Ordu Might Hesaplayıcı</h1>
+  <p>Asker sayılarını gir; program otomatik olarak toplam might ve farkı hesaplar.</p>
+
+  <table id="troopTable">
+    <tr>
+      <th></th>
+      <th>T5</th>
+      <th>T4</th>
+      <th>T3</th>
+      <th>T2</th>
+      <th>T1</th>
+      <th>Toplam</th>
+    </tr>
+    <!-- Birimler -->
+    <tr>
+      <td>Inf</td>
+      <td><input type="number" value="1000000" data-unit="Inf" data-tier="T5"></td>
+      <td><input type="number" value="4200000" data-unit="Inf" data-tier="T4"></td>
+      <td><input type="number" value="0"       data-unit="Inf" data-tier="T3"></td>
+      <td><input type="number" value="10000000" data-unit="Inf" data-tier="T2"></td>
+      <td><input type="number" value="0"       data-unit="Inf" data-tier="T1"></td>
+      <td class="row-total" data-unit-total="Inf">0</td>
+    </tr>
+    <tr>
+      <td>Range</td>
+      <td><input type="number" value="1000000" data-unit="Range" data-tier="T5"></td>
+      <td><input type="number" value="4200000" data-unit="Range" data-tier="T4"></td>
+      <td><input type="number" value="0"       data-unit="Range" data-tier="T3"></td>
+      <td><input type="number" value="10000000" data-unit="Range" data-tier="T2"></td>
+      <td><input type="number" value="0"       data-unit="Range" data-tier="T1"></td>
+      <td class="row-total" data-unit-total="Range">0</td>
+    </tr>
+    <tr>
+      <td>Cav</td>
+      <td><input type="number" value="1000000" data-unit="Cav" data-tier="T5"></td>
+      <td><input type="number" value="4000000" data-unit="Cav" data-tier="T4"></td>
+      <td><input type="number" value="0"       data-unit="Cav" data-tier="T3"></td>
+      <td><input type="number" value="8000000" data-unit="Cav" data-tier="T2"></td>
+      <td><input type="number" value="0"       data-unit="Cav" data-tier="T1"></td>
+      <td class="row-total" data-unit-total="Cav">0</td>
+    </tr>
+    <tr>
+      <td>Siege</td>
+      <td><input type="number" value="0"       data-unit="Siege" data-tier="T5"></td>
+      <td><input type="number" value="500000"  data-unit="Siege" data-tier="T4"></td>
+      <td><input type="number" value="0"       data-unit="Siege" data-tier="T3"></td>
+      <td><input type="number" value="0"       data-unit="Siege" data-tier="T2"></td>
+      <td><input type="number" value="0"       data-unit="Siege" data-tier="T1"></td>
+      <td class="row-total" data-unit-total="Siege">0</td>
+    </tr>
+
+    <!-- Toplam asker satırı -->
+    <tr class="row-header">
+      <td>Toplam asker</td>
+      <td id="colTotal_T5">0</td>
+      <td id="colTotal_T4">0</td>
+      <td id="colTotal_T3">0</td>
+      <td id="colTotal_T2">0</td>
+      <td id="colTotal_T1">0</td>
+      <td id="grandTroopTotal">0</td>
+    </tr>
+
+    <!-- Birim might satırı -->
+    <tr class="row-header">
+      <td>Asker başı might</td>
+      <td><input type="number" id="might_T5" value="48"></td>
+      <td><input type="number" id="might_T4" value="36"></td>
+      <td><input type="number" id="might_T3" value="24"></td>
+      <td><input type="number" id="might_T2" value="8"></td>
+      <td><input type="number" id="might_T1" value="2"></td>
+      <td></td>
+    </tr>
+
+    <!-- Might toplamları -->
+    <tr class="row-header">
+      <td>Might toplamı</td>
+      <td id="mightTotal_T5">0</td>
+      <td id="mightTotal_T4">0</td>
+      <td id="mightTotal_T3">0</td>
+      <td id="mightTotal_T2">0</td>
+      <td id="mightTotal_T1">0</td>
+      <td id="grandMightTotal">0</td>
+    </tr>
+  </table>
+
+  <!-- Özet kısım -->
+  <div class="summary">
+    <table>
+      <tr>
+        <td>Base might</td>
+        <td><input type="number" id="baseMight" value="1353670629"></td>
+      </tr>
+      <tr>
+        <td>Toplam might</td>
+        <td id="totalMightDisplay">0</td>
+      </tr>
+      <tr>
+        <td>Target might</td>
+        <td><input type="number" id="targetMight" value="2187874029"></td>
+      </tr>
+      <tr>
+        <td>Fark</td>
+        <td id="diffDisplay">0</td>
+      </tr>
+    </table>
+  </div>
+
+  <script>
+    function formatNumber(x) {
+      return x.toLocaleString('tr-TR');
+    }
+
+    function recalc() {
+      const tiers = ['T5','T4','T3','T2','T1'];
+      const inputs = document.querySelectorAll('#troopTable input[type="number"][data-unit]');
+      const rowTotals = { Inf:0, Range:0, Cav:0, Siege:0 };
+      const colTotals = { T5:0, T4:0, T3:0, T2:0, T1:0 };
+
+      // Asker adetlerini topla
+      inputs.forEach(inp => {
+        const val = Number(inp.value) || 0;
+        const unit = inp.dataset.unit;
+        const tier = inp.dataset.tier;
+        rowTotals[unit] += val;
+        colTotals[tier] += val;
+      });
+
+      // Satır toplamlarını yaz
+      Object.keys(rowTotals).forEach(unit => {
+        const cell = document.querySelector('[data-unit-total="'+unit+'"]');
+        if (cell) cell.textContent = formatNumber(rowTotals[unit]);
+      });
+
+      // Sütun toplamlarını yaz
+      let grandTroops = 0;
+      tiers.forEach(tier => {
+        const cell = document.getElementById('colTotal_'+tier);
+        cell.textContent = formatNumber(colTotals[tier]);
+        grandTroops += colTotals[tier];
+      });
+      document.getElementById('grandTroopTotal').textContent = formatNumber(grandTroops);
+
+      // Might hesapları
+      let grandMight = 0;
+      tiers.forEach(tier => {
+        const mightPerTroop = Number(document.getElementById('might_'+tier).value) || 0;
+        const totalForTier = colTotals[tier] * mightPerTroop;
+        grandMight += totalForTier;
+        document.getElementById('mightTotal_'+tier).textContent = formatNumber(totalForTier);
+      });
+      document.getElementById('grandMightTotal').textContent = formatNumber(grandMight);
+      document.getElementById('totalMightDisplay').textContent = formatNumber(grandMight);
+
+      // Diff
+      const target = Number(document.getElementById('targetMight').value) || 0;
+      const diff = target - grandMight;
+      const diffCell = document.getElementById('diffDisplay');
+      diffCell.textContent = formatNumber(diff);
+      diffCell.className = diff >= 0 ? 'positive' : 'negative';
+    }
+
+    // Tüm inputlara dinleyici ekle
+    document.querySelectorAll('input[type="number"]').forEach(inp => {
+      inp.addEventListener('input', recalc);
+    });
+
+    // Sayfa açılınca ilk hesap
+    recalc();
+  </script>
+</body>
+</html>
