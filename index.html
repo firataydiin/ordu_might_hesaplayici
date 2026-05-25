@@ -21,6 +21,7 @@
     .positive { color: green; font-weight:bold; }
     .negative { color: red; font-weight:bold; }
     input[type="number"] { width: 90px; }
+    button { margin-top:10px; padding:6px 12px; }
   </style>
 </head>
 <body>
@@ -129,6 +130,8 @@
         <td id="diffDisplay">0</td>
       </tr>
     </table>
+
+    <button onclick="resetAll()">Reset all values</button>
   </div>
 
   <script>
@@ -185,14 +188,25 @@
       diffCell.className = diff >= 0 ? 'positive' : 'negative';
     }
 
-    // Attach listeners
+    function resetAll() {
+      document.querySelectorAll('input[type="number"]').forEach(inp => {
+        if (inp.id === 'might_T5') inp.value = 48;
+        else if (inp.id === 'might_T4') inp.value = 36;
+        else if (inp.id === 'might_T3') inp.value = 24;
+        else if (inp.id === 'might_T2') inp.value = 8;
+        else if (inp.id === 'might_T1') inp.value = 2;
+        else if (inp.id === 'baseMight') inp.value = 1353670629;
+        else if (inp.id === 'targetMight') inp.value = 2187874029;
+        else inp.value = 0;
+      });
+      recalc();
+    }
+
+    // Initial calc
     document.querySelectorAll('input[type="number"]').forEach(inp => {
       inp.addEventListener('input', recalc);
     });
-
-    // Initial calc
     recalc();
   </script>
 </body>
 </html>
-
